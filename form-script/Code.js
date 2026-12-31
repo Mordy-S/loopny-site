@@ -1,6 +1,6 @@
 // loopny.net contact form. The site posts each message here; this emails it on.
 // To send to someone else, change SEND_TO and push a new version.
-var SEND_TO = 'loopworkflow@gmail.com';
+var SEND_TO = 'admin@loopny.net';
 var MAX_PER_HOUR = 30;
 
 function doPost(e) {
