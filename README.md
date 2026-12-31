@@ -2,7 +2,9 @@
 
 Loop's website. 1 page, Edition 02 brand, logo drawn inline (NetFree blocks logo image files).
 
-- Edit `src/index.src.html`, then run `python build.py`. It writes `docs/`, which GitHub Pages publishes.
+- Since 2026-12-31 the live page is `docs/index.html` (the Glide page, 1 file, made in Codex). Edit that file. Do not run `build.py`: it writes the old October page over it.
+- Keep `docs/signature/`: the email signature loads its icons from there.
+- Old way: edit `src/index.src.html`, then run `python build.py`. It writes `docs/`, which GitHub Pages publishes.
 - Contact form address: `form-endpoint.txt`. To send the form somewhere else, put the new address there and build again.
 - Form script (Apps Script, owned by sterneizer@gmail.com): `form-script/`. It emails each message to loopworkflow@gmail.com. Change `SEND_TO` in `Code.js` to send elsewhere.
   - Editor: https://script.google.com/d/1CD_KIa_NNnTw-Ih0emNniP0tJn7byNSH5OoMSpX5KPwgZw1IZXA4jhBo/edit
