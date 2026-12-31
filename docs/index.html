@@ -500,10 +500,12 @@ body.turning #stage .face.iconScene:not(.deliver){overflow:hidden}
  --charge:0;--beam-x:50%;color:#f8f9ff;
  background:linear-gradient(170deg,#fff 5%,#f9f9fc 27%,#eef0f6 54%,#d7dffe 73%,#aab1ff 100%);
  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
- font-weight:456;letter-spacing:-.055em
+ font-weight:456;letter-spacing:-.055em;
+ /* The gradient only paints inside the box; tight spacing pushes the last letter past it. */
+ padding:.08em
 }
 .home h1 span:after{
- content:attr(data-word);position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;
+ content:attr(data-word);position:absolute;left:.08em;top:.08em;white-space:nowrap;pointer-events:none;
  opacity:var(--charge);color:white;-webkit-text-fill-color:white;
  text-shadow:0 0 .045em #d9fdff,0 0 .115em #78dbff,0 0 .22em #747aff,0 .03em .32em #965cff;
  padding:.37em;margin:-.37em;
@@ -1101,7 +1103,7 @@ function layoutHome(e){
  const words=$$('h1 span',e),button=e.dock,impact=$('.impact',e);
  // All three baselines use the same font size and the same horizontal center.
  words.forEach(word=>word.style.fontSize='100px');
- const fs=W*.755/max(...words.map(word=>word.getBoundingClientRect().width/100));
+ const fs=W*.755/max(...words.map(word=>word.getBoundingClientRect().width/100-.16));
  const centers=[.119,.336,.553].map(q=>q*H);
  words.forEach((word,i)=>{
   word.style.fontSize=px(fs);
@@ -1109,7 +1111,7 @@ function layoutHome(e){
  });
 
  positionDock(e);const s=e.socket,h=e.handleH;
- const start=words.map(word=>{word.dataset.word=word.textContent;return (W-word.offsetWidth)/2});
+ const start=words.map(word=>{word.dataset.word=word.textContent;return (W-word.offsetWidth)/2+.08*fs});
  let charged=-1;
  const bounds=stage.getBoundingClientRect();
  const r=min(W*.033,s.d/2),left=W*.046,right=W-left;
