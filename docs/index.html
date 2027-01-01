@@ -318,6 +318,9 @@ body:not(.ready) #cube{visibility:hidden}
  .sendContact{font-size:3.72cqw;height:10.25cqw;--inset:1.025cqw}
  #status{font-size:2.55cqw;top:calc(100% + .95cqw)}
 }
+@media(pointer:coarse),(max-width:620px){.inputs input,.inputs textarea,.inputs select{font-size:16px}.inputs input{padding-top:13px;padding-bottom:0;line-height:1}.inputs textarea{padding-top:16px;padding-bottom:0}}
+.nojs{position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:10px 16px;text-align:center;font:15px/1.4 system-ui,sans-serif;color:#eeeefe;background:#0D033B}
+.nojs a{color:#c5c9ff}
 @media(prefers-reduced-motion:reduce){.macIcon{transform:none!important}}
 
 
@@ -905,12 +908,12 @@ body.dragging{user-select:none;-webkit-user-select:none}
     <form id="enquiry" data-endpoint="https://script.google.com/macros/s/AKfycbxjeeev_iqqsulmRYHKAR9684ipTQu64UxlCMYqEh_EwuQe2hs2GqIiDYSZO5LyFtVQ/exec" method="post" novalidate>
      <div class="inputs">
       <label class="full"><span>Name</span><input name="name" required placeholder=" " maxlength="100" autocomplete="name" aria-describedby="status"></label>
-      <label><span>Phone</span><input type="tel" name="phone" required placeholder=" " maxlength="40" autocomplete="tel" aria-describedby="status"></label>
-      <label><span>Email</span><input type="email" name="email" required placeholder=" " maxlength="200" autocomplete="email" spellcheck="false" autocapitalize="off" aria-describedby="status"></label>
+      <label><span>Phone</span><input type="tel" name="phone" placeholder=" " maxlength="40" autocomplete="tel" aria-describedby="status"></label>
+      <label><span>Email</span><input type="email" name="email" placeholder=" " maxlength="200" autocomplete="email" spellcheck="false" autocapitalize="off" aria-describedby="status"></label>
       <label class="full job"><span>What do you still do by hand?</span><textarea name="message" required placeholder=" " rows="2" maxlength="5000" aria-describedby="status"></textarea></label>
      </div>
      <input type="text" hidden name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-     <div class="formfoot"><button class="dock sendContact" type="submit" aria-label="Send to Loop"><span class="sendFill"></span><span class="type">Send to Loop</span><span class="socket end"><svg class="ic"><use href="#chev"/></svg></span></button><div id="status" role="status"></div></div>
+     <div class="formfoot"><button class="dock sendContact" type="submit"><span class="sendFill"></span><span class="type">Send to Loop</span><span class="socket end"><svg class="ic"><use href="#chev"/></svg></span></button><div id="status" role="status"></div></div>
     </form>
     <div class="contactDock">
      <a href="tel:+18455021115"><span class="macIcon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h4l3 7-3.5 3.5a18 18 0 0 0 8 8L22 18l7 3v4c0 2-2 4-5 4C14 29 3 18 3 8c0-3 2-5 4-5Z"/></svg></span>845.502.1115</a>
@@ -929,7 +932,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
   <button id="replay" aria-label="Replay the animation" title="Replay the animation"><svg class="ic" aria-hidden="true"><use href="#return"/></svg></button></div>
 </footer>
 <p class="sr" id="live" role="status" aria-atomic="true"></p>
-<noscript>Turn on JavaScript to run the Loop demonstration. Contact admin@loopny.net for help.</noscript>
+<noscript><p class="nojs">Turn on JavaScript to run the Loop demonstration. Call <a href="tel:+18455021115">845.502.1115</a> or email <a href="mailto:admin@loopny.net">admin@loopny.net</a>.</p></noscript>
 <script>
 'use strict';
 // Geometry and optical surfaces. All distances outside the rasterizer are in CSS pixels.
@@ -1257,16 +1260,17 @@ function bindForm(){
   ev.preventDefault();if(busy)return;
   const message=fields.message.value.trim(),name=fields.name.value.trim(),email=fields.email.value.trim(),phone=fields.phone.value.trim();
   if(!name)return invalid(fields.name,'Enter your name.');
-  if(!/^\+?[\d\s.()\-]+(\s*(x|ext\.?)\s*\d+)?$/i.test(phone)||phone.replace(/\D/g,'').length<7)return invalid(fields.phone,'Enter your phone number.');
-  if(!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(email)||email.includes('..')||!fields.email.validity.valid)return invalid(fields.email,'Enter a valid email address.');
+  if(!phone&&!email)return invalid(fields.phone,'Enter a phone number or an email address.');
+  if(phone&&phone.replace(/\D/g,'').length<10)return invalid(fields.phone,'Enter your phone number with area code.');
+  if(email&&(!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(email)||email.includes('..')||!fields.email.validity.valid))return invalid(fields.email,'Enter a valid email address.');
   if(!message)return invalid(fields.message,'Describe the task you have in mind.');
   if(fields.website.value)return;
   busy=true;phase='pending';button.classList.remove('sent');
-  button.disabled=true;button.setAttribute('aria-busy','true');
+  button.setAttribute('aria-disabled','true');button.setAttribute('aria-busy','true');
   label.textContent='Sending…';status.textContent='Sending…';
   const earliestFinish=performance.now()+(low.matches?0:780);
   progress();
-  const freeze=v=>{for(const f of $$('[required]',form))f.readOnly=v};
+  const freeze=v=>{for(const f of $$('input:not([hidden]),textarea',form))f.readOnly=v};
   freeze(true);
   const request=new AbortController(),timer=setTimeout(()=>request.abort(),16000);
   try{
@@ -1283,13 +1287,13 @@ function bindForm(){
    status.textContent='Thank you. Your message reached Loop.';
    form.reset();freeze(false);
    form.addEventListener('input',()=>{
-    busy=false;phase='idle';label.textContent='Send to Loop';button.disabled=false;
+    busy=false;phase='idle';label.textContent='Send to Loop';button.removeAttribute('aria-disabled');
     button.classList.remove('sent');tip.innerHTML=icon('chev');resetMarble()
    },{once:true})
   }catch{
    cancelAnimationFrame(spin);phase='failed';label.textContent='Try again';
-   freeze(false);button.disabled=false;busy=false;resetMarble();
-   status.textContent='Delivery unconfirmed. Your text is still here.'
+   freeze(false);button.removeAttribute('aria-disabled');busy=false;resetMarble();
+   status.textContent='Delivery unconfirmed. Your text is still here. Call 845.502.1115 or email admin@loopny.net.'
   }finally{clearTimeout(timer);button.removeAttribute('aria-busy')}
  })
 }
@@ -2333,7 +2337,10 @@ async function initialize(){
  template();measure();bindUI();settle(0);
  body.classList.add('ready')
 }
-initialize()
+initialize().catch(err=>{
+ console.error(err);
+ document.body.insertAdjacentHTML('beforeend','<p class="nojs" role="alert">The Loop demonstration could not start. Call <a href="tel:+18455021115">845.502.1115</a> or email <a href="mailto:admin@loopny.net">admin@loopny.net</a>.</p>')
+});
 
 
 </script>
