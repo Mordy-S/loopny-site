@@ -285,6 +285,7 @@ body:not(.ready) #cube{visibility:hidden}
 .inputs label:has(:focus,:not(:placeholder-shown):is(input,textarea)) span{font-size:1.94cqw;top:22%;color:#c5c9ff}
 .inputs input,.inputs textarea{display:block;resize:none;width:100%;height:100%;min-width:0;min-height:0;
  letter-spacing:normal;outline:0;border:0;background:none;line-height:1.18;font-size:2.98cqw;color:white;padding:2.58cqw 2.08cqw .2cqw}
+.inputs input:focus-visible,.inputs textarea:focus-visible{outline:2px solid #8f9bff;outline-offset:-3px;border-radius:inherit}
 .inputs textarea{padding-top:3.9cqw}
 .inputs .job{height:13cqh}
 .inputs .job span{top:3.75cqh;font-size:2.68cqw;letter-spacing:-.016em}
@@ -2273,6 +2274,13 @@ function bindGestures(){
  document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&drag){stopPull(false);return}
   if(turn||drag||signing||ev.altKey||ev.metaKey||ev.ctrlKey||ev.repeat)return;
+  // Enter or Space on a slider completes the move in one press.
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('.pull')){
+   ev.preventDefault();
+   const g={handle:true,control:true};
+   if(!startPull(g,-1))return;
+   drag=g;movePull(g,1);stopPull(true);return
+  }
   if(!ev.target.matches('.pull,h1,h2,#previous')||!['ArrowLeft','ArrowRight'].includes(ev.key))return;
   if(ev.key==='ArrowLeft'&&(ev.target===previous||current===2&&ev.target!==faces[2].dock))return;
   const g={key:ev.key,handle:true,control:true};
