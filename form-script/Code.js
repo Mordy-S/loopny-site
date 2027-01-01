@@ -8,11 +8,14 @@ function doPost(e) {
   try {
     d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
   } catch (err) {
-    d = (e && e.parameter) || {};
+    d = (e && e.parameter) || null;
   }
+  // A body of null, a number or a list is not a message.
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return reply({ ok: false, error: 'missing' });
 
-  // Bots fill the hidden field or post in under 2 seconds. Tell them ok and drop it.
-  if (d.website || Number(d.ms) < 2000) return reply({ ok: true });
+  // Bots fill the hidden field, post in under 2 seconds, or send no timer. Tell them ok and drop it.
+  var ms = typeof d.ms === 'number' ? d.ms : (typeof d.ms === 'string' && d.ms.trim() !== '' ? Number(d.ms) : NaN);
+  if (d.website || !isFinite(ms) || ms < 2000) return reply({ ok: true });
 
   var name = clip(d.name, 100);
   var business = clip(d.business, 120);
@@ -37,12 +40,17 @@ function doPost(e) {
 
   var mail = {
     to: SEND_TO,
-    subject: 'loopny.net: ' + name + (business ? ' (' + business + ')' : ''),
+    subject: 'loopny.net: ' + oneLine(name) + (business ? ' (' + oneLine(business) + ')' : ''),
     body: body,
     name: 'loopny.net contact form'
   };
   if (goodEmail) mail.replyTo = email;
-  MailApp.sendEmail(mail);
+  try {
+    MailApp.sendEmail(mail);
+  } catch (err) {
+    console.error('sendEmail failed: ' + err);
+    return reply({ ok: false, error: 'send' });
+  }
 
   return reply({ ok: true });
 }
@@ -67,6 +75,11 @@ function underLimit() {
 
 function clip(v, max) {
   return String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
+}
+
+// Subject lines must stay on one line.
+function oneLine(v) {
+  return String(v).replace(/[\r\n]+/g, ' ').trim();
 }
 
 function reply(obj) {
